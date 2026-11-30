@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- README is a catalog: skills grouped by job, a README per skill, banner and HLD generated from one `CATALOG` list.
+
 ### Added
 - `quiz` skill (beta): Socratic quiz on a PR, code, a doc or a concept.
 - `arch-maps` skill (beta): LLD, flow maps, HLD and banner from a script, rendered and checked.
