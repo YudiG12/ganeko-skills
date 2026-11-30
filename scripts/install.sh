@@ -10,4 +10,4 @@ for s in "${skills[@]}"; do
   rsync -a --exclude node_modules "$R/skills/beta/$s/" "$DEST/$s/"; echo "installed $s → $DEST/$s"
 done
 [ -d "$DEST/video-lesson" ] && "$DEST/video-lesson/scripts/setup.sh"
-echo "done: open Claude Code and type /lesson <concept>"
+echo "done: open Claude Code and type /lesson <concept>, /quiz <PR or topic> or /arch-maps"
