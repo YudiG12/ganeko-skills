@@ -38,6 +38,8 @@ Tudo vai pra `./lessons/<slug>/`: `lesson.html`, depois `video.mp4` e `video.htm
 | Skill | O que gera |
 |---|---|
 | [`lesson`](skills/beta/lesson) | Uma aula em HTML: mapa no topo, do problema real até o nome técnico, termos, perguntas e fontes primárias. |
+| [`quiz`](skills/beta/quiz) | Um quiz socrático sobre algo que já existe (um PR, código, um doc, um conceito): uma pergunta por vez, nota em o quê, por quê, alternativa e custo, com resposta modelo. |
+| [`arch-maps`](skills/beta/arch-maps) | Mapas de arquitetura gerados por script (LLD, um mapa por fluxo, HLD, banner do README), renderizados em PNG e conferidos imagem por imagem. |
 | [`video-lesson`](skills/beta/video-lesson) | Um vídeo narrado e animado de ~4 min de qualquer conceito ou origem (um tema, um link, um PDF ou um `lesson.html`), mais uma página de teatro com capítulos e marcadores de conceito. |
 
 Cada skill traz um `STYLE.md` com o meu estilo como padrão. Edite e o resultado fica com a sua cara.
@@ -66,6 +68,8 @@ Gerado com `/lesson o que é um eval` e depois `/video-lesson`. Sem edição man
 ```
 skills/beta/
   lesson/          SKILL.md · STYLE.md
+  quiz/            SKILL.md · SOURCES.md
+  arch-maps/       SKILL.md · LLD.md · README-IMAGES.md · templates/
   video-lesson/    SKILL.md · STYLE.md · engine/ (Remotion) · tts/ · scripts/ · template/ · example/
 scripts/install.sh
 ```

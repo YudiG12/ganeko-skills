@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- `quiz` skill (beta): Socratic quiz on a PR, code, a doc or a concept.
+- `arch-maps` skill (beta): LLD, flow maps, HLD and banner from a script, rendered and checked.
 - `lesson` and `video-lesson` skills (beta). [ADR 001](docs/adr/001-atomic-skills.md), [ADR 002](docs/adr/002-beta-folder.md)
 - `--tts` narrator flag with local Kokoro as default, faster-whisper alignment. [ADR 003](docs/adr/003-open-source-by-default.md)
 - Theater page (`video.html`) built by `scripts/page.py`.
