@@ -5,6 +5,7 @@ import json, os
 D = os.path.dirname(os.path.abspath(__file__))
 B = json.load(open(os.path.join(D, "..", "architecture", "brands.json")))
 L = {
+ "repeat": '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
  "quiz": '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
  "map": '<path d="M14.1 5.6a2 2 0 0 0 1.8 0l3.6-1.8A1 1 0 0 1 21 4.6v12.8a1 1 0 0 1-.6.9l-4.5 2.3a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.6 1.8A1 1 0 0 1 3 19.4V6.6a1 1 0 0 1 .6-.9l4.5-2.3a2 2 0 0 1 1.8 0z"/><path d="M15 5.8v15M9 3.2v15"/>',
  "book": '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/>',
@@ -40,14 +41,15 @@ def tile(n, c, s, i): return f'<div class="tile" style="width:{s}px;height:{s}px
 CATALOG = [
     ("Learn", [("lesson", "book", "#3767A8", "lesson.html"),
                ("video-lesson", "clapper", "#5A4BD1", "video.mp4 + page"),
-               ("quiz", "quiz", "#B4530C", "graded Q&A")]),
+               ("quiz", "quiz", "#B4530C", "graded Q&A"),
+               ("spaced-repetition", "repeat", "#A8326E", "due reviews")]),
     ("Document", [("arch-maps", "map", "#2F8A5B", "PNG maps")]),
 ]
 SKILLS = [k for _, g in CATALOG for k in g]
 SUBS = "120K"  # YouTube subscribers, update when it grows
 
 # ---------- banner 1280 x 364 ----------
-SHOW = 4  # rows on the banner; the rest become "+N more"
+SHOW = 5 if len(SKILLS) <= 5 else 4  # 5 rows fit on the banner; past that, 4 and "+N more"
 shown = SKILLS[:SHOW]
 rows = "".join(f'<div style="display:flex;align-items:center;gap:12px;height:40px">{tile(n, c, 40, 20)}<span class="cmd" style="font-size:17px">/{name}</span></div>' for name, n, c, _ in shown)
 if len(SKILLS) > SHOW:
@@ -63,7 +65,7 @@ banner = HEAD + f'''<div style="width:1280px;height:364px;position:relative;bord
  <div style="font-size:21px;color:var(--muted);margin-top:14px;line-height:1.35">Atomic Claude Code skills I actually use.<br>Install one, or all; each does one job.</div>
  <div style="display:flex;gap:8px;margin-top:22px;align-items:center">{ic("claude", "#D97757", 26)}{tags}</div>
 </div>
-<div style="position:absolute;left:800px;top:{top}px;display:flex;flex-direction:column;gap:{GAP}px">{rows}</div>
+<div style="position:absolute;left:756px;top:{top}px;display:flex;flex-direction:column;gap:{GAP}px">{rows}</div>
 <svg style="position:absolute;left:1000px;top:{top}px" width="60" height="{nrows*54}" fill="none" stroke="var(--line2)" stroke-width="1.5">{curves}</svg>
 <div style="position:absolute;left:1060px;top:{top + mid - 67}px;width:170px;height:134px;border:1px solid var(--sand-line);background:var(--sand-bg);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
  {tile("sparkles", "#B08A5A", 50, 26)}<div style="font-weight:700;color:var(--sand-ink);font-size:16px">Your workflow</div>
@@ -84,11 +86,11 @@ mac = '''<svg width="170" height="112" viewBox="0 0 170 112"><rect x="22" y="4" 
 <rect x="36" y="18" width="46" height="5" rx="1" fill="var(--bar)"/><rect x="36" y="28" width="70" height="4" rx="1" fill="var(--bar)"/><rect x="36" y="36" width="60" height="4" rx="1" fill="var(--bar)"/><rect x="36" y="44" width="66" height="4" rx="1" fill="var(--bar)"/>
 <rect x="36" y="56" width="28" height="18" rx="2" fill="#D97757" opacity=".85"/><path d="M4 92 H166 L160 104 Q158 107 154 107 H16 Q12 107 10 104 Z" fill="var(--base)"/><rect x="72" y="92" width="26" height="4" rx="2" fill="var(--bezel)" opacity=".4"/></svg>'''
 def card(name, n, c, out):
-    return (f'<div style="display:flex;align-items:center;gap:12px;width:250px;height:64px;padding:0 12px;border:1px solid var(--line2);border-radius:4px;background:var(--bg)">'
+    return (f'<div style="display:flex;align-items:center;gap:12px;width:270px;height:64px;padding:0 12px;border:1px solid var(--line2);border-radius:4px;background:var(--bg)">'
             f'{tile(n, c, 40, 22)}<div><div class="cmd" style="font-size:16px;font-weight:600">/{name}</div><div style="font-size:13px;color:var(--muted);margin-top:2px">{out}</div></div></div>')
 cols = "".join(f'<div style="display:flex;flex-direction:column;gap:12px"><div class="eb" style="margin-bottom:2px">{g}</div>{"".join(card(*k) for k in items)}</div>' for g, items in CATALOG)
 most = max(len(items) for _, items in CATALOG)
-FW = 80 + len(CATALOG) * 290; W = 330 + FW; FH = 120 + most * 76; H = FH + 100; cy = 50 + FH / 2
+FW = 80 + len(CATALOG) * 310; W = 330 + FW; FH = 120 + most * 76; H = FH + 100; cy = 50 + FH / 2
 M = '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--arrow)"/></marker></defs>'
 hld = HEAD + f'''<div style="width:{W}px;height:{H}px;position:relative;background:var(--bg)">
 <div style="position:absolute;left:290px;top:50px;width:{FW}px;height:{FH}px;border:1px dashed var(--line2);border-radius:4px"></div>
