@@ -8,7 +8,7 @@ scripts/install.sh            # every skill; or name them: scripts/install.sh qu
 
 - Ask which skills they want if they didn't say; each skill's `README.md` lists what it needs.
 - It copies each skill to `~/.claude/skills/<name>` and, for `video-lesson`, runs `scripts/setup.sh` (Python venv at `~/.cache/video-lesson/venv` with kokoro + faster-whisper, `npm install` in `engine/`).
-- Check first, only for the skills being installed: `video-lesson` needs `python3 --version` (3.10+), `node --version` (18+), `ffmpeg -version`; `arch-maps` needs Python 3 and Google Chrome. If one is missing, tell the person how to install it; don't install system packages yourself.
+- Check first, only for the skills being installed: `video-lesson` needs `python3 --version` (3.10+), `node --version` (18+), `ffmpeg -version`; `arch-maps` needs Python 3 and Google Chrome; `spaced-repetition` needs Python 3.10+. If one is missing, tell the person how to install it; don't install system packages yourself.
 - ElevenLabs is optional. If they want it, they set `ELEVENLABS_API_KEY` in their own shell profile. **Never ask for the key in chat or write it to a file.**
 - When it finishes, tell them to open Claude Code and try the line from the **Try** column of the README for each installed skill.
 
