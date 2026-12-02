@@ -8,7 +8,7 @@ import json, os, subprocess, sys, urllib.request
 from pathlib import Path
 
 d = Path(sys.argv[1]).resolve()
-spec = json.loads((d / "script.json").read_text())
+spec = json.loads((d / "script.json").read_text(encoding="utf-8"))
 voice = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else os.environ.get("ELEVEN_VOICE", "")
 if not voice:
     sys.exit("pass a voice id: --voice <id> or ELEVEN_VOICE")

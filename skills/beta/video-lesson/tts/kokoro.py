@@ -13,7 +13,7 @@ LANG = {"pt": "p", "en": "a", "es": "e", "fr": "f", "it": "i", "ja": "j", "zh": 
 VOICE = {"pt": "pm_alex", "en": "am_michael"}
 
 d = Path(sys.argv[1]).resolve()
-spec = json.loads((d / "script.json").read_text())
+spec = json.loads((d / "script.json").read_text(encoding="utf-8"))
 lang = spec.get("lang", "en")
 voice = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else VOICE.get(lang, "am_michael")
 pipe = KPipeline(lang_code=LANG[lang], repo_id="hexgrad/Kokoro-82M")

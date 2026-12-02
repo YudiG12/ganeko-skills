@@ -3,7 +3,7 @@
 Style: navy + sand, 1px borders, 4px corners, Onest / Oxanium. Edit the CONFIG block, then render.sh."""
 import json, os
 D = os.path.dirname(os.path.abspath(__file__))
-B = json.load(open(os.path.join(D, "..", "architecture", "brands.json")))
+B = json.load(open(os.path.join(D, "..", "architecture", "brands.json"), encoding="utf-8"))
 L = {
  "phone": '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
  "branch": '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
@@ -89,7 +89,7 @@ banner = HEAD + f'''<div style="width:1280px;height:{364 if FOOTER else 300}px;p
  <div style="font-size:12.5px;color:var(--sand)">{line}</div></div>
 {client}{footer}
 </div></body></html>'''
-open(os.path.join(D, "banner.html"), "w").write(banner)
+open(os.path.join(D, "banner.html"), "w", encoding="utf-8").write(banner)
 
 # ---------- high-level design 1200 x 500 ----------
 def sq(cx, cy, n, c, name, s=104):
@@ -114,5 +114,5 @@ hld = HEAD + f'''<div style="width:1200px;height:500px;position:relative;backgro
 <div style="position:absolute;left:102px;top:314px">{phone}</div><div class="nm" style="left:37px;top:446px">{LEFT[1]}</div>
 {"".join(sq(*t) for t in TILES)}
 </div></body></html>'''
-open(os.path.join(D, "hld.html"), "w").write(hld)
+open(os.path.join(D, "hld.html"), "w", encoding="utf-8").write(hld)
 print(364 if FOOTER else 300)  # banner height, read by render.sh

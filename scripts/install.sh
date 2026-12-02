@@ -7,7 +7,9 @@ skills=("$@"); [ ${#skills[@]} -eq 0 ] && skills=($(ls "$R/skills/beta"))
 mkdir -p "$DEST"
 for s in "${skills[@]}"; do
   [ -d "$R/skills/beta/$s" ] || { echo "no skill named $s"; exit 1; }
-  rsync -a --exclude node_modules "$R/skills/beta/$s/" "$DEST/$s/"; echo "installed $s → $DEST/$s"
+  if command -v rsync >/dev/null; then rsync -a --exclude node_modules "$R/skills/beta/$s/" "$DEST/$s/"
+  else (cd "$R/skills/beta/$s" && tar cf - --exclude node_modules .) | { mkdir -p "$DEST/$s"; tar xf - -C "$DEST/$s"; }; fi  # Git Bash has no rsync
+  echo "installed $s → $DEST/$s"
 done
 [ -d "$DEST/video-lesson" ] && "$DEST/video-lesson/scripts/setup.sh"
 echo "done: open Claude Code and type /lesson <concept>, /quiz <PR or topic>, /spaced-repetition add <topic> or /arch-maps"

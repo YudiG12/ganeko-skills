@@ -9,7 +9,7 @@ A ~4 min narrated, animated video of any concept or source (a topic, a link, a P
 
 Output: `./lessons/<slug>/video.mp4` and `video.html`.
 
-**Needs** Python 3.10+, Node 18+ and ffmpeg. `scripts/install.sh video-lesson` runs [`scripts/setup.sh`](scripts/setup.sh) once (a venv with Kokoro and faster-whisper, `npm install` in `engine/`).
+**Needs** Python 3.10–3.12 (Kokoro does not install on 3.13+), Node 18+ and ffmpeg. Works on macOS, Linux and Windows (Git Bash). `scripts/install.sh video-lesson` runs [`scripts/setup.sh`](scripts/setup.sh) once (a venv with Kokoro and faster-whisper, `npm install` in `engine/`).
 
 | Concern | How | Decision |
 |---|---|---|

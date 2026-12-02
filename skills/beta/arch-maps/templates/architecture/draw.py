@@ -7,7 +7,7 @@ import html, json, os
 
 # Brand marks from Simple Icons (CC0, https://simpleicons.org), filled; the rest are Lucide-style
 # line icons (ISC). Add a brand: copy its `path d` from simpleicons.org into brands.json.
-BRANDS = json.load(open(os.path.join(os.path.dirname(__file__), "brands.json")))
+BRANDS = json.load(open(os.path.join(os.path.dirname(__file__), "brands.json"), encoding="utf-8"))
 LUCIDE = {
     "cpu": '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
     "lock": '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -169,5 +169,5 @@ v.append(arrow([(1020, R4 + 32), (1200, R4 + 32)], flow="cron"))
 v.append(arrow([(910, R4), (910, R4 - 40), (1150, R4 - 40), (1150, R3 + 56), (1200, R3 + 56)], flow="cron"))
 v.append(legend(40, 812, [("req", "request"), ("bg", "background job"), ("admin", "admin"), ("cron", "nightly job")]))
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v1.svg")
-open(out, "w").write(svg(1540, 840, "Notes app · v1", "One API service: users upload straight to storage, a queue summarizes, the team and an AI agent read.", "".join(v)))
+open(out, "w", encoding="utf-8").write(svg(1540, 840, "Notes app · v1", "One API service: users upload straight to storage, a queue summarizes, the team and an AI agent read.", "".join(v)))
 print("ok")

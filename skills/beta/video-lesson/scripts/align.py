@@ -9,14 +9,14 @@ out: audio.mp3 (narration with concept pauses), anchors.json (start of each line
 3. After each line with "concept": true, the silence that already exists is stretched to ~1.2 s by inserting
    silence in the MIDDLE of the gap (12 ms fades). Never cuts on voice.
 """
-import difflib, json, re, subprocess, sys, unicodedata
+import difflib, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 import numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 
 TARGET, SR, LEAD, TAIL = 1.2, 24000, 0.4, 1.0
 d = Path(sys.argv[1]).resolve()
-spec = json.loads((d / "script.json").read_text())
+spec = json.loads((d / "script.json").read_text(encoding="utf-8"))
 lines = spec["lines"]
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(d / "voice.wav"), "-ac", "1", "-ar", str(SR), "-f", "f32le", str(d / "voice.f32")], check=True)
 a = np.fromfile(d / "voice.f32", dtype=np.float32); (d / "voice.f32").unlink()
@@ -24,7 +24,8 @@ a16 = np.interp(np.arange(0, len(a), SR / 16000), np.arange(len(a)), a).astype(n
 
 norm = lambda s: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", s.lower()))
 heard = []
-segs, _ = WhisperModel("small", compute_type="int8").transcribe(a16, language=spec.get("lang", "en"), word_timestamps=True)
+# cpu by default: "auto" picks CUDA on Windows even when cuBLAS is not installed
+segs, _ = WhisperModel("small", device=os.environ.get("VIDEO_LESSON_WHISPER_DEVICE", "cpu"), compute_type="int8").transcribe(a16, language=spec.get("lang", "en"), word_timestamps=True)
 for s in segs:
     heard += [(norm(w.word), w.start, w.end) for w in s.words if norm(w.word)]
 
@@ -61,6 +62,6 @@ sf.write(d / "audio.wav", y, SR)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(d / "audio.wav"), "-b:a", "160k", str(d / "audio.mp3")], check=True)
 words = [{"w": w, "t": round(st[i] + shifts[l] + LEAD, 3), "line": lines[l]["id"]} for i, (w, l) in enumerate(script)]
 anchors = {ln["id"]: words[first[li]]["t"] for li, ln in enumerate(lines)}; anchors["end"] = round(len(y) / SR, 3)
-(d / "words.json").write_text(json.dumps(words, ensure_ascii=False, indent=0))
-(d / "anchors.json").write_text(json.dumps(anchors, indent=1))
+(d / "words.json").write_text(json.dumps(words, ensure_ascii=False, indent=0), encoding="utf-8")
+(d / "anchors.json").write_text(json.dumps(anchors, indent=1), encoding="utf-8")
 print(f"ok: {len(known)}/{len(script)} words heard, {anchors['end']:.1f}s, +{shift:.1f}s of concept pauses")

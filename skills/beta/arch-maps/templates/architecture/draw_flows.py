@@ -9,7 +9,7 @@ from draw import box, arrow, svg  # also redraws v1, unchanged
 OUT = os.path.join(os.path.dirname(__file__), "flows")
 os.makedirs(OUT, exist_ok=True)
 def save(name, w, h, title, sub, parts):
-    open(os.path.join(OUT, name + ".svg"), "w").write(svg(w, h, title, sub, "".join(parts)))
+    open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8").write(svg(w, h, title, sub, "".join(parts)))
 
 web = lambda x, y, cap=None: box(x, y, "Web app", "write · search notes", "slate", cap, icons=("laptop",))
 api = lambda x, y, cap=None: box(x, y, "HTTP API", "API service", "indigo", cap, icons=("terminal",), kind="part")
