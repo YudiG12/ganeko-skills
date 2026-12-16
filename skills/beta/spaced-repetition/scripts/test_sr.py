@@ -1,11 +1,24 @@
 #!/usr/bin/env python3
 """End-to-end tests for sr.py on a throwaway data folder. Run: python3 test_sr.py"""
-import json, os, subprocess, sys, tempfile, unittest
+import contextlib, importlib.util, io, json, os, subprocess, sys, tempfile, types, unittest
 from datetime import date, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 SR = Path(__file__).with_name("sr.py")
 D0 = date(2026, 1, 1)
+
+
+def load_sr_with_fsrs_stub():
+    fsrs = types.ModuleType("fsrs")
+    fsrs.Card = object
+    fsrs.Rating = object
+    fsrs.Scheduler = lambda **_: object()
+    spec = importlib.util.spec_from_file_location("sr_for_test", SR)
+    module = importlib.util.module_from_spec(spec)
+    with patch.dict(sys.modules, {"fsrs": fsrs}):
+        spec.loader.exec_module(module)
+    return module
 
 
 class T(unittest.TestCase):
@@ -25,6 +38,23 @@ class T(unittest.TestCase):
 
     def rate(self, id, rating, q=None, ok=True):
         return self.sr("rate", data={"id": id, "question": q or f"q{self.day}", "answer": "a", "rating": rating}, ok=ok)
+
+    def test_failed_venv_creation_is_actionable_and_cleans_partial_environment(self):
+        sr = load_sr_with_fsrs_stub()
+        venv = Path(self.tmp.name) / "venv"
+        venv.mkdir()
+        (venv / "pyvenv.cfg").write_text("partial", encoding="utf-8")
+        failure = subprocess.CalledProcessError(101, ["python3", "-m", "venv", str(venv)])
+        stderr = io.StringIO()
+
+        with patch.object(sr.subprocess, "run", side_effect=failure):
+            with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
+                sr.create_venv(venv, "python3")
+
+        self.assertEqual(raised.exception.code, 101)
+        self.assertIn("python3-venv", stderr.getvalue())
+        self.assertNotIn("Traceback", stderr.getvalue())
+        self.assertFalse(venv.exists())
 
     def ids(self, *a):
         return [c["id"] for c in self.sr("next", *a)["cards"]]

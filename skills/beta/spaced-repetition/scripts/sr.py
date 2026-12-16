@@ -12,11 +12,27 @@
 
 Data: ~/.spaced-repetition/cards.json (override the folder with SPACED_REPETITION_HOME).
 """
-import json, os, re, subprocess, sys, unicodedata
+import json, os, re, shutil, subprocess, sys, unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 VENV = Path.home() / ".cache/spaced-repetition/venv"
+
+
+def create_venv(venv, python):
+    try:
+        subprocess.run([python, "-m", "venv", str(venv)], check=True)
+    except subprocess.CalledProcessError as exc:
+        shutil.rmtree(venv, ignore_errors=True)
+        print(
+            "Could not create the spaced-repetition virtual environment. "
+            "On Debian, install python3-venv (for example: "
+            "sudo apt install python3-venv) and run again.",
+            file=sys.stderr,
+        )
+        raise SystemExit(exc.returncode) from None
+
+
 try:
     from fsrs import Card, Rating, Scheduler
 except ImportError:
@@ -25,7 +41,7 @@ except ImportError:
     py = VENV / "bin/python"
     if subprocess.run([str(py), "-c", "import fsrs"], capture_output=True).returncode if py.exists() else True:
         print("first run: installing fsrs", file=sys.stderr)
-        subprocess.run([sys.executable, "-m", "venv", str(VENV)], check=True)
+        create_venv(VENV, sys.executable)
         subprocess.run([str(py), "-m", "pip", "install", "-q", "fsrs==6.3.4"], check=True, stdout=sys.stderr)
     os.execv(py, [str(py), *sys.argv])
 
