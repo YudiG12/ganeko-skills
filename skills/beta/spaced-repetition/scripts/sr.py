@@ -22,12 +22,13 @@ try:
 except ImportError:
     if Path(sys.prefix).resolve() == VENV.resolve():
         sys.exit(f"fsrs is broken in {VENV}; delete that folder and run again")
-    py = VENV / "bin/python"
+    py = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if subprocess.run([str(py), "-c", "import fsrs"], capture_output=True).returncode if py.exists() else True:
         print("first run: installing fsrs", file=sys.stderr)
         subprocess.run([sys.executable, "-m", "venv", str(VENV)], check=True)
         subprocess.run([str(py), "-m", "pip", "install", "-q", "fsrs==6.3.4"], check=True, stdout=sys.stderr)
-    os.execv(py, [str(py), *sys.argv])
+    # not os.execv: on Windows it doesn't quote argv, so a user path with a space (C:\Users\Dã Yaweh) splits
+    sys.exit(subprocess.run([str(py), *sys.argv]).returncode)
 
 SESSION = 2     # cards per session
 STRUGGLING = 3  # "again" ratings among the last 4 that flag a card
