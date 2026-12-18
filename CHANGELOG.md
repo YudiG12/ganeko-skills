@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+- Windows: the venv interpreter is found at `Scripts/python.exe` when `bin/python` is absent (`spaced-repetition`, `video-lesson` scripts). [ADR 004](docs/adr/004-windows-support.md)
+- `sr.py` re-executes with `subprocess` instead of `os.execv`, which split paths containing spaces on Windows. [ADR 004](docs/adr/004-windows-support.md)
+- `scripts/install.sh` works without `rsync` (falls back to `tar`).
+
 ### Changed
 - README is a catalog: skills grouped by job, a README per skill, banner and HLD generated from one `CATALOG` list.
 
